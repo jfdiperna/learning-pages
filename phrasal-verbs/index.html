@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Flashcards, a quiz, a searchable list and a grammar guide for 247 common English phrasal verbs.">
+<title>Phrasal Verb Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tool
+   IDEA magnetic word tiles: the verb is one tile, the particle snaps on as a bright second tile
+   PICTURE the big study card in the first screen, built from those tiles
+   COLOUR cobalt ground band, white card, tangerine particle tiles, near-black ink
+   TYPE Rubik 700/800 tiles and titles + Inter text
+   LAYOUT laptop: band with title + tabs, card left 2/3, deck panel right 1/3; phone: title, card, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1030);--band:light-dark(#1c33c9,#141c5c);--bandink:#ffffff;--ink:light-dark(#12142a,#eef0ff);--mute:light-dark(#5a5f7a,#a9afd6);--card:light-dark(#ffffff,#1b2266);--line:light-dark(#d9dcec,#2e3786);--soft:light-dark(#f1f3fd,#161d58);--p:light-dark(#ff6a13,#ff8a3d);--pink:#1a0d00;--ok:light-dark(#0f8a4b,#47d68c);--bad:light-dark(#d32f2f,#ff7373)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h1 .p{color:#ffb27a}
+.sub{margin:0 0 20px;opacity:.88;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--bandink);text-decoration:none;font:600 15px Rubik,sans-serif;padding:12px 18px;border-radius:12px 12px 0 0;opacity:.8}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+h2{font:700 26px/1.15 Rubik,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:700 19px/1.2 Rubik,sans-serif;margin:0 0 8px}
+.tile{display:inline-block;font:700 1em/1 Rubik,sans-serif;padding:.28em .42em;border-radius:.22em;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin:.08em .06em;box-shadow:0 .08em 0 var(--ink)}
+.tile.pt{background:var(--p);border-color:var(--p);color:var(--pink);box-shadow:0 .08em 0 color-mix(in srgb,var(--p),#000 35%)}
+.tile.ph{border-style:dashed;box-shadow:none;font-weight:500;font-style:italic;color:var(--mute);border-color:var(--mute)}
+.tile.bad{text-decoration:line-through;opacity:.55}
+b.p{color:var(--p);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
+.stage{perspective:1600px}
+.flip{position:relative;min-height:380px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);cursor:pointer}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.face.back{transform:rotateY(180deg)}
+.big{font-size:clamp(30px,6.4vw,60px);line-height:1.25}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;position:absolute;left:clamp(20px,4vw,40px);right:clamp(20px,4vw,40px);top:18px}
+.hint{color:var(--mute);font-size:14px;position:absolute;bottom:18px;left:clamp(20px,4vw,40px)}
+.mean{font:700 clamp(24px,3.6vw,36px)/1.15 Rubik,sans-serif;letter-spacing:-.01em}
+.ex{font-size:19px}
+.note{font-size:14px;background:var(--soft);border-radius:8px;padding:6px 10px;align-self:flex-start}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button,select,input{font:600 15px Inter,sans-serif;color:var(--ink)}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg)}
+button.go:hover{opacity:.88}
+select,input{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%;font-size:16px;font-weight:500}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label:first-child{margin-top:0}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--p);transition:width .3s}
+.num{font:800 40px/1 Rubik,sans-serif}
+.small{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px}
+.chk input{width:20px;min-height:20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.opts button{text-align:left;padding:12px 16px;height:auto;font-weight:500;line-height:1.35}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok),transparent 85%)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad),transparent 85%)}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:clamp(20px,4vw,40px)}
+.qtext{font-size:clamp(22px,3.2vw,30px);line-height:1.35;margin:10px 0 0}
+.gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--p)}
+.fb{margin-top:16px;min-height:1.5em;font-weight:500}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;align-items:end}
+.tools label{margin:0 0 6px}
+.list{border-top:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.5fr);gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.item .pat{font-size:19px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin:4px 4px 0 0;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rule{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
+.rule p{margin:6px 0}
+.demo{font-size:22px;margin:10px 0}
+.ok{color:var(--ok);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 24px}
+.stat div{font-size:14px;color:var(--mute)}
+.stat b{display:block;font:800 36px/1.1 Rubik,sans-serif;color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.flip,.bar i{transition:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .s{grid-column:1/-1}.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .ex2{grid-column:1/-1}}
+@media(max-width:600px){nav a{padding:10px 12px;font-size:14px}.flip{min-height:340px}.opts,.cols{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Phrasal verb <span class="p">up</span>grade</h1>
+  <p class="sub">230+ common phrasal verbs. Study them on cards, test yourself, and learn where the object goes.</p>
+  <nav id="nav"><a href="#cards">Cards</a><a href="#quiz">Quiz</a><a href="#list">All verbs</a><a href="#grammar">Grammar</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="cards"><div class="wrap grid">
+  <div>
+    <div class="stage"><div class="flip" id="flip" tabindex="0" role="button" aria-label="Flip card">
+      <div class="face front"><div class="meta"><span id="fType"></span><span id="fPos"></span></div><div class="big" id="fPat"></div><div class="hint">Click or press Space to see the meaning</div></div>
+      <div class="face back"><div class="meta"><span id="bPat2"></span><span id="bSrc"></span></div><div class="mean" id="bMean"></div><div class="ex" id="bEx"></div><div class="note" id="bNote"></div></div>
+    </div></div>
+    <div class="row">
+      <button id="prev" aria-label="Previous card">&larr; Back</button>
+      <button id="again">Again</button>
+      <button class="go" id="know">I know it &check;</button>
+      <button id="shuf">Shuffle</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <h3>Your deck</h3>
+    <label for="deck">Verbs</label>
+    <select id="deck">
+      <option value="top">Top 60 most common</option>
+      <option value="1">Top 60 &middot; Set 1</option><option value="2">Top 60 &middot; Set 2</option><option value="3">Top 60 &middot; Set 3</option><option value="4">Top 60 &middot; Set 4</option>
+      <option value="E">EnglishClub 200 list</option>
+      <option value="all">Everything</option>
+    </select>
+    <label for="part">Particle</label>
+    <select id="part"></select>
+    <label class="chk"><input type="checkbox" id="hideKnown"> Hide verbs I know</label>
+    <p style="margin:20px 0 0"><span class="num" id="kNum">0</span> <span class="small">of <span id="dNum">0</span> known</span></p>
+    <div class="bar"><i id="kBar" style="width:0"></i></div>
+    <p class="small">Keys: Space flips, &rarr; next, &larr; back, K = I know it.</p>
+    <button id="reset" style="margin-top:8px">Reset progress</button>
+  </aside>
+</div></section>
+
+<section class="band" id="quiz" hidden><div class="wrap grid">
+  <div class="q" id="qBox"></div>
+  <aside class="panel">
+    <h3>Quiz</h3>
+    <p class="small" style="margin-top:0">10 questions from your current deck. Two kinds: pick the meaning, or fill the missing particle.</p>
+    <p style="margin:16px 0 0"><span class="num" id="qScore">0</span> <span class="small">correct of <span id="qDone">0</span></span></p>
+    <div class="bar"><i id="qBar" style="width:0"></i></div>
+    <p class="small">Best score: <span id="qBest">&ndash;</span></p>
+    <button id="qNew" style="margin-top:8px">New quiz</button>
+  </aside>
+</div></section>
+
+<section class="band" id="list" hidden><div class="wrap">
+  <div class="tools">
+    <div class="s"><label for="q">Search</label><input id="q" type="search" placeholder="Try: cancel, up, plane"></div>
+    <div><label for="lDeck">Source</label><select id="lDeck"><option value="all">All</option><option value="top">Top 60</option><option value="E">EnglishClub 200</option></select></div>
+    <div><label for="lPart">Particle</label><select id="lPart"></select></div>
+    <div><label for="lType">Object</label><select id="lType"><option value="">Any</option><option value="sep">Separable</option><option value="insep">Inseparable</option><option value="none">No object</option></select></div>
+  </div>
+  <p class="small" id="lCount"></p>
+  <div class="list" id="lBody"></div>
+</div></section>
+
+<section class="band" id="grammar" hidden><div class="wrap">
+  <h2>Where does the object go?</h2>
+  <div class="stat" id="gStat"></div>
+  <div class="cols">
+    <div class="rule"><h3>What a phrasal verb is</h3><p>A verb plus one or two small words (particles) such as <i>up, out, off, on, in</i>. Together they often mean something new.</p><div class="demo"><span class="tile">look</span> <span class="tile pt">after</span> = take care of</div><p>You often cannot guess the meaning from the parts, so learn each one as a single word.</p></div>
+    <div class="rule"><h3>Separable</h3><p>The object can go before or after the particle.</p><div class="demo"><span class="tile">turn</span> <span class="tile ph">the TV</span> <span class="tile pt">off</span> <span class="ok">&check;</span><br><span class="tile">turn</span> <span class="tile pt">off</span> <span class="tile ph">the TV</span> <span class="ok">&check;</span></div><p>With a pronoun (<i>it, them, me, her</i>) the object <b>must</b> go in the middle:</p><div class="demo"><span class="tile">turn</span> <span class="tile ph">it</span> <span class="tile pt">off</span> <span class="ok">&check;</span> <span class="tile bad">turn off it</span> <span class="no">&times;</span></div></div>
+    <div class="rule"><h3>Inseparable</h3><p>The object always comes after the particle, also with pronouns.</p><div class="demo"><span class="tile">look</span> <span class="tile pt">after</span> <span class="tile ph">them</span> <span class="ok">&check;</span> <span class="tile bad">look them after</span> <span class="no">&times;</span></div></div>
+    <div class="rule"><h3>No object</h3><p>Some phrasal verbs take no object at all.</p><div class="demo"><span class="tile ph">The car</span> <span class="tile">broke</span> <span class="tile pt">down</span>.</div><p>Others: <i>get up, give up, calm down, take off</i> (a plane).</p></div>
+    <div class="rule"><h3>Three-word verbs</h3><p>Verb + two particles. They are always inseparable.</p><div class="demo"><span class="tile">put</span> <span class="tile pt">up</span> <span class="tile pt">with</span> <span class="tile ph">the noise</span></div><p><i>Look forward to</i> takes a noun or an <i>-ing</i> form: <i>I look forward to seeing you</i>, not <i>to see you</i>.</p></div>
+    <div class="rule"><h3>One verb, many meanings</h3><p>Use the context to choose the meaning.</p><p><b>break down</b>: stop working &middot; start to cry &middot; divide into parts</p><p><b>work out</b>: exercise &middot; end well &middot; calculate</p><p><b>take off</b>: a plane leaves the ground &middot; remove clothes</p></div>
+    <div class="rule"><h3>American and British English</h3><p><b>fill out</b> (US) / <b>fill in</b> (UK) a form</p><p><b>figure out</b> (US, more common) / <b>work out</b> (UK, more common)</p><p><b>get around to</b> (US) / <b>get round to</b> (UK)</p><p><b>turn around</b> (US) / <b>turn round</b> (UK, also)</p><p><b>get along</b> (both) / <b>get on</b> (UK, also)</p></div>
+    <div class="rule"><h3>Formal or informal</h3><p>Phrasal verbs sound more relaxed than one-word verbs.</p><p><b>find out</b> / discover &middot; <b>put off</b> / postpone &middot; <b>go on</b> / happen</p><p><b>get up</b> is more casual than <b>stand up</b>. Use the one-word verb in formal writing.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Verb lists and meanings follow <a href="https://www.englishclub.com/vocabulary/phrasal-verbs-list.php">EnglishClub: 200 Phrasal Verbs List</a> and <a href="https://www.perfect-english-grammar.com/phrasal-verbs.html">Perfect English Grammar: Phrasal Verbs 1&ndash;4</a> (the 60 most common, from the Garnier and Schmitt PHaVE list). Example sentences are written for this page. Progress stays in this browser only.
+</div></footer>
+
+<script>
+{
+const RAW=`add up to something|equal a total|The bill adds {up to} $45.|E
+ask around|ask many people the same question|I asked {around}, but nobody knew.|E
+ask somebody out|invite someone on a date|He finally asked her {out} for coffee.|E
+back something up|move a vehicle backward|Can you back the truck {up} a little?|E
+back somebody up|support someone|My team backed me {up} in the meeting.|E
+blow up|explode|The old boiler blew {up} last night.|E
+blow something up|fill with air|We blew {up} twenty balloons.|E
+break down|stop working (machine, vehicle)|My laptop broke {down} during the exam.|E4
+break down|lose control and cry|She broke {down} when she heard the news.|E
+break something down|divide into smaller parts|Let's break the task {down} into steps.|E
+break in|enter a building by force|Thieves broke {in} through the back window.|E
+break into something|enter by force|Someone broke {into} my car.|E
+break something in|wear new things until they are comfortable|I need to break these boots {in} before the hike.|E
+break in|interrupt|Sorry to break {in}, but we have to leave.|E
+break up|end a relationship|They broke {up} after five years.|E
+break up|start laughing (informal)|The whole class broke {up} at his joke.|E
+break out|escape|Two prisoners broke {out} last night.|E
+break out in something|suddenly get a skin problem|I broke {out in} spots before the party.|E
+bring somebody down|make someone sad|Rainy days bring me {down}.|E
+bring somebody up|raise a child|Her aunt brought her {up} in Ohio.|E
+bring something up|start talking about a subject|Don't bring {up} politics at dinner.|E3
+bring something up|vomit|The baby brought {up} some milk.|E
+call around|phone many places or people|I called {around} to find a cheap hotel.|E
+call somebody back|return a phone call|I'll call you {back} after lunch.|E
+call something off|cancel|They called {off} the game because of rain.|E
+call on somebody|ask someone to answer or speak|The teacher called {on} me first.|E
+call on somebody|visit someone|We called {on} our neighbors on Sunday.|E
+call somebody up|phone someone|Call me {up} when you get to town.|E
+calm down|become calm after anger or stress|Take a breath and calm {down}.|E
+not care for something|not like (formal)|I don't care {for} very sweet food.|E
+catch up|reach the same point as someone|Walk slowly so I can catch {up}.|E
+check in|register at a hotel or airport|We checked {in} at the front desk.|E
+check out|pay and leave a hotel|Guests must check {out} by noon.|E
+check somebody/something out|look at closely; investigate|Check {out} this video, it's great!|E4
+cheer up|become happier|He cheered {up} when his friends arrived.|E
+cheer somebody up|make someone happier|A funny movie will cheer you {up}.|E
+chip in|help, often with money|We all chipped {in} for her gift.|E
+clean something up|tidy|Please clean {up} the kitchen.|E
+come across something|find by chance|I came {across} my old diary yesterday.|E
+come apart|separate into pieces|The old book came {apart} in my hands.|E
+come down with something|become sick|She came {down with} a cold.|E
+come forward|offer help or information|A witness came {forward} after the crash.|E
+come from some place|have its origin in|This coffee comes {from} Colombia.|E
+count on somebody/something|rely on|You can count {on} me.|E
+cross something out|draw a line through|Cross {out} the wrong answer.|E
+cut back on something|use or eat less|I'm cutting {back on} sugar.|E
+cut something down|make something fall by cutting|They cut {down} the dead tree.|E
+cut in|interrupt|He kept cutting {in} while I spoke.|E
+cut in|drive too close in front of a vehicle|A taxi cut {in} and I had to brake.|E
+cut in|start operating (engine, device)|The heater cuts {in} when it gets cold.|E
+cut something off|remove with a sharp tool|Cut {off} the dry leaves.|E
+cut something off|stop a supply|They cut {off} our water for repairs.|E
+cut somebody off|remove from a will|His father cut him {off} without a cent.|E
+cut something out|remove a part, often with scissors|She cut the coupon {out}.|E
+do somebody/something over|beat up or rob a place (informal)|His flat was done {over} while he was away.|E|British English
+do something over|do again|The paint is uneven, so I'll do it {over}.|E|American English
+do away with something|get rid of|The school did {away with} uniforms.|E
+do something up|fasten|Do {up} your seat belt.|E
+dress up|wear formal or special clothes|We dressed {up} for the wedding.|E
+drop back|move to a position further behind|The runner dropped {back} to fifth place.|E
+drop in|visit without an appointment|Drop {in} any time you're nearby.|E|Also: drop by, drop over
+drop somebody/something off|take somewhere and leave|I'll drop you {off} at the station.|E
+drop out|quit a class or school|He dropped {out of} college.|E
+eat out|eat at a restaurant|Let's eat {out} tonight.|E
+end up|finally reach a place or situation|We ended {up} at a tiny café.|E2
+fall apart|break into pieces|My old shoes are falling {apart}.|E
+fall down|fall to the ground|The fence fell {down} in the storm.|E
+fall out|drop from inside something|My keys fell {out of} my bag.|E
+fall out|(hair, teeth) become loose and come away|His baby tooth fell {out}.|E
+figure something out|understand; find the answer|I can't figure {out} this map.|E2|More common in American English
+fill something in|complete a form|Fill {in} your name here.|E|British English
+fill something out|complete a form|Please fill {out} this form.|E|American English
+fill something up|fill to the top|Fill {up} the tank, please.|E
+find out|discover a fact|How did you find {out}?|E1
+find something out|discover information|She found {out} the truth.|E
+get something across|make something understood|He got his idea {across} clearly.|E|Also: get something over
+get along|have a good relationship|My two cats get {along} well.|E|British English also: get on
+get around|move from place to place|It's easy to get {around} by bike.|E
+get away|go on a vacation|We need to get {away} for a few days.|E
+get away with something|do wrong and not be punished|He got {away with} lying.|E
+get back|return|We got {back} at midnight.|E2|+ to + place
+get something back|receive something again|Did you get your book {back}?|E
+get back at somebody|take revenge|She got {back at} him with a prank.|E
+get back into something|become interested again|I'm getting {back into} painting.|E
+get on something|enter a bus, train or plane|We got {on} the last train.|E
+get over something|recover from|It took weeks to get {over} the flu.|E
+get over something|overcome a problem|We got {over} the first big problem.|E
+get round to something|finally find time to do|I never got {round to} calling her.|E|American English: get around to
+get together|meet socially|Let's get {together} next week.|E
+get up|get out of bed|I get {up} at seven.|E2|More casual than stand up
+get up|stand|Everyone got {up} to dance.|E
+give somebody away|reveal a secret about someone|His accent gave him {away}.|E
+give somebody away|lead the bride to the groom|Her father gave her {away}.|E
+give something away|reveal a secret|Don't give {away} the ending!|E
+give something away|give for free|The shop gave {away} free samples.|E
+give something back|return something borrowed|Give my pen {back}, please.|E
+give in|stop resisting|The kids begged, and I gave {in}.|E
+give something out|give to many people|They gave {out} flyers at the door.|E
+give something up|stop a habit|She gave {up} coffee.|E2
+give up|stop trying|Don't give {up} now!|E2
+go after somebody|follow, chase|The dog went {after} the cat.|E
+go after something|try to get|Go {after} the job you want.|E
+go against somebody|compete against|We go {against} the champions tonight.|E
+go ahead|start; proceed|Go {ahead}, ask your question.|E3
+go back|return to a place|I want to go {back} to Rome.|E1|Movement away from the speaker
+go out|leave home to have fun|Are you going {out} tonight?|E1
+go out with somebody|date|She's going {out with} Sam.|E
+go over something|review|Let's go {over} the plan again.|E
+go over|visit someone nearby|I'll go {over} to Mia's after school.|E
+go without something|live without|We went {without} power for two days.|E
+grow apart|become less close over time|Old friends sometimes grow {apart}.|E
+grow back|grow again|The grass will grow {back}.|E
+grow into something|become big enough to fit|The coat is big, but he'll grow {into} it.|E
+grow out of something|become too big for|She grew {out of} her shoes.|E
+grow up|become an adult|I grew {up} near the sea.|E1
+hand something down|give used things to a younger person|My brother handed {down} his bike to me.|E
+hand something in|submit|Hand {in} your essays on Monday.|E
+hand something out|distribute|The teacher handed {out} the tests.|E
+hand something over|give, often unwillingly|Hand {over} the keys.|E
+hang in|stay positive (informal)|Hang {in} there, it gets easier.|E
+hang on|wait a moment (informal)|Hang {on}, I'm almost ready.|E
+hang out|spend relaxed time (informal)|We hung {out} at the park.|E
+hang up|end a phone call|She hung {up} without a word.|E
+hold somebody/something back|stop from moving forward|Fear held him {back}.|E
+hold something back|hide an emotion|She held {back} her tears.|E
+hold on|wait a moment|Hold {on}, I'll check.|E
+hold onto somebody/something|hold firmly|Hold {onto} the rail.|E
+hold somebody/something up|rob with a weapon|Two men held {up} the store.|E
+keep on doing something|continue doing|Keep {on} trying.|E
+keep something from somebody|not tell|He kept the news {from} his boss.|E
+keep somebody/something out|stop from entering|Close the door to keep the cold {out}.|E
+keep something up|continue at the same level|Great work, keep it {up}!|E
+let somebody down|disappoint|I won't let you {down}.|E
+let somebody in|allow to enter|Let me {in}, it's cold!|E
+log in|sign in to a system|Log {in} with your email.|E|Also: log on
+log out|sign out of a system|Always log {out} on shared computers.|E|Also: log off
+look after somebody/something|take care of|Can you look {after} my cat?|E
+look down on somebody|think someone is less important|Don't look {down on} beginners.|E
+look for somebody/something|try to find|I'm looking {for} my glasses.|E
+look forward to something|be happy about a future event|I look {forward to} the holidays.|E|+ noun or -ing form
+look into something|investigate|We'll look {into} the problem.|E
+look out|be careful|Look {out}! A bike!|E
+look out for somebody/something|watch carefully for|Look {out for} ice on the road.|E
+look something over|examine|Can you look {over} my report?|E
+look something up|find information in a reference|Look the word {up} in a dictionary.|E
+look up to somebody|admire, respect|Kids look {up to} their coaches.|E
+make something up|invent a story or excuse|He made {up} an excuse.|E
+make up|become friends again after a fight|They argued but made {up} the next day.|E
+make somebody up|put makeup on someone|They made the actor {up} for the show.|E
+mix something up|confuse two things|I always mix {up} left and right.|E
+pass away|die (polite)|Her grandfather passed {away} last year.|E
+pass out|faint|He passed {out} from the heat.|E
+pass something out|give to many people|Pass {out} the worksheets.|E
+pass something up|decline an opportunity|Don't pass {up} this chance.|E
+pay somebody back|return borrowed money|I'll pay you {back} tomorrow.|E
+pay for something|be punished for|You'll pay {for} that mistake.|E
+pick something out|choose|Pick {out} a card.|E
+point somebody/something out|show; draw attention to|He pointed {out} the error.|E1
+put something down|place on a surface|Put the box {down} here.|E4
+put somebody down|insult|Stop putting yourself {down}.|E
+put something off|postpone|We put {off} the trip.|E
+put something out|extinguish|Put {out} the campfire before you leave.|E
+put something together|assemble|We put the desk {together}.|E
+put up with somebody/something|tolerate|I can't put {up with} the noise.|E
+put something on|dress in|Put {on} a jacket.|E
+run into somebody/something|meet by chance|I ran {into} Ana at the bank.|E
+run over somebody/something|hit with a vehicle|Careful not to run {over} the hose.|E
+run through something|rehearse; review|Let's run {through} the speech once more.|E|Also: run over
+run away|escape; leave suddenly|The puppy ran {away}.|E
+run out|have none left|We ran {out of} milk.|E
+send something back|return, usually by mail|I sent the shoes {back}.|E
+set something up|arrange, organize|She set {up} a meeting.|E1
+set somebody up|trick, trap|They set him {up}.|E
+shop around|compare prices|Shop {around} before you buy a car.|E
+show off|act to impress others|He's showing {off} his new car.|E
+sleep over|stay the night (informal)|Can Tom sleep {over}?|E
+sort something out|organize; solve|We sorted {out} the problem.|E
+stick to something|continue with one thing only|Stick {to} the plan.|E
+switch something off|stop the power|Switch {off} the lights.|E
+switch something on|start the power|Switch the fan {on}.|E
+take after somebody|look or act like a parent|She takes {after} her dad.|E
+take something apart|separate into pieces on purpose|He took the clock {apart}.|E
+take something back|return an item to a store|I took the jacket {back}.|E
+take off|leave the ground (plane)|The plane took {off} on time.|E
+take something off|remove (clothes)|Take {off} your coat.|E2
+take something out|remove from a place or container|Take {out} the trash.|E2|+ of before a noun
+take somebody out|invite and pay for an outing|He took her {out} for dinner.|E
+tear something up|rip into pieces|She tore {up} the letter.|E
+think back|remember|I often think {back} to my first job.|E|+ to or on
+think something over|consider|Think it {over} and call me.|E
+throw something away|put in the trash|Don't throw {away} that box.|E
+turn something down|lower volume or heat|Turn {down} the music.|E
+turn something down|refuse|She turned {down} the offer.|E
+turn something off|stop the power|Turn {off} the oven.|E
+turn something on|start the power|Turn {on} the lights.|E
+turn something up|raise volume or heat|Turn the heat {up}.|E
+turn up|appear, arrive|My lost ring turned {up} in the sofa.|E
+try something on|test clothes for size|Try {on} these jeans.|E
+try something out|test|Let's try {out} the new app.|E
+use something up|finish the supply|We used {up} all the paper.|E
+wake up|stop sleeping|I woke {up} at dawn.|E3
+warm somebody/something up|make warmer|Warm {up} the soup.|E
+warm up|prepare the body for exercise|Always warm {up} before you run.|E
+wear off|fade|The pain wore {off} after an hour.|E
+work out|exercise|I work {out} three times a week.|E
+work out|end well|Everything worked {out} fine.|E
+work something out|calculate; solve|We worked {out} the total.|E2|More common in British English
+go on|happen|What's going {on} in here?|1
+pick somebody/something up|collect|I'll pick you {up} at six.|1
+come back|return here|Come {back} soon!|1|Movement toward the speaker
+come up with something|think of an idea|She came {up with} a great name.|1
+come out|leave a place; appear|The sun came {out}.|1
+turn out|end in a certain way|The party turned {out} great.|1
+get out|leave a building or vehicle|Get {out of} the car.|1
+come in|enter|Come {in} and sit.|1|Movement toward the speaker
+take something on|accept a responsibility|She took {on} extra work.|1
+make up something|form a whole|Women make {up} half the team.|2|Often passive: be made up of
+look up|raise your eyes|He looked {up} from his book.|2
+sit down|sit|Please sit {down}.|2
+come on|hurry; encourage|Come {on}, you can do it!|2
+go down|move to a lower place|Go {down} the stairs.|2|+ to + place
+show up|arrive|Only five people showed {up}.|2
+stand up|rise to a standing position|Stand {up} for the anthem.|2|More formal than get up
+come down|move down|Come {down} from that tree!|3
+go up|rise, increase|Rents went {up} again.|3
+look back on something|think about the past|I look {back on} those years happily.|3
+carry something out|perform, do|They carried {out} the tests.|3
+take something over|take control of|A big firm took {over} the company.|3
+hold something up|raise so people can see|Hold {up} your hand.|3
+pull something out|take out of a container|He pulled {out} his phone.|3|+ of before a noun
+turn around|face the other way|Turn {around} slowly.|3|British English also: turn round
+take something up|fill space or time|The sofa takes {up} too much room.|3
+look down|lower your eyes|She looked {down} at her shoes.|3
+put something up|put on a wall or on display|We put {up} a poster.|3
+bring something back|return; start again|They brought {back} the old menu.|3
+look out|look from inside to outside|I looked {out} at the rain.|4
+bring something in|carry inside|Bring {in} the laundry.|4
+open something up|make available|The new bridge opened {up} the island.|4
+move on|go to the next thing|Let's move {on}.|4
+put something out|publish, release|The band put {out} a new album.|4
+look around|explore a place|We looked {around} the market.|4
+get caught up in something|become involved, often unwillingly|I got caught {up in} the crowd.|4
+go in|enter|Let's go {in}.|4|Before a noun: go into
+get off something|leave a bus, train or plane|Get {off} at the next stop.|4
+keep up|move at the same speed|Slow down, I can't keep {up}!|4
+reach out|stretch out your arm|She reached {out} and took my hand.|4
+go off|leave to do something|He went {off} to find help.|4`;
+const PARTS=new Set('up down in out on off over away back around round through apart forward ahead after across along into onto for with to from together without against by of at'.split(' '));
+const HOLD=/^(somebody|something|somebody\/something|some|place|doing)$/;
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DATA=RAW.split('\n').map(l=>{
+  const [pat,mean,ex,src,note]=l.split('|');let verb=[],parts=[],before=false,after=false;
+  pat.split(' ').forEach(w=>{if(HOLD.test(w)){if(parts.length)after=true;else if(verb.length)before=true}else if(PARTS.has(w)&&verb.length)parts.push(w);else if(!parts.length)verb.push(w)});
+  return{pat,mean,ex,src,note:note||'',key:pat+'|'+mean,n:parts.length,part:parts[0]||'',ans:(ex.match(/\{([^}]+)\}/)||[])[1]||'',type:before?'sep':after?'insep':'none'};
+});
+const TYPE={sep:'Separable',insep:'Inseparable',none:'No object'};
+const SRC=d=>[d.src.includes('E')?'EnglishClub':'',/[1-4]/.test(d.src)?'Top 60 · Set '+d.src.match(/[1-4]/)[0]:''].filter(Boolean).join(' · ');
+const tiles=p=>{let seen=false;return p.split(' ').map(w=>{if(HOLD.test(w)&&w!=='doing')return w==='some'?'':`<span class="tile ph">${w==='place'?'some place':w.replace('/','/ ')}</span>`;if(PARTS.has(w)&&seen)return`<span class="tile pt">${w}</span>`;seen=true;return`<span class="tile">${esc(w)}</span>`}).join(' ')};
+const exHtml=e=>esc(e).replace(/\{([^}]+)\}/g,'<b class="p">$1</b>');
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let known=new Set(store.get('pv-known',[]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const inDeck=(d,v)=>v==='all'||(v==='top'?/[1-4]/.test(d.src):d.src.includes(v));
+const partOpts=[...new Set(DATA.map(d=>d.part))].sort();
+const optHtml='<option value="">Any</option>'+partOpts.map(p=>`<option>${p}</option>`).join('');
+$('part').innerHTML=optHtml;$('lPart').innerHTML=optHtml;
+
+/* cards */
+let deck=[],idx=0;
+const deckBase=()=>DATA.filter(d=>inDeck(d,$('deck').value)&&(!$('part').value||d.part===$('part').value));
+function build(){deck=deckBase().filter(d=>!$('hideKnown').checked||!known.has(d.key));idx=0;showCard();stats()}
+function stats(){const b=deckBase(),k=b.filter(d=>known.has(d.key)).length;$('kNum').textContent=k;$('dNum').textContent=b.length;$('kBar').style.width=(b.length?k/b.length*100:0)+'%'}
+function showCard(){
+  $('flip').classList.remove('on');
+  if(!deck.length){$('fPat').innerHTML='<span class="mean">All done in this deck.</span>';$('fType').textContent='';$('fPos').textContent='';$('bMean').textContent='Untick "Hide verbs I know" or pick another deck.';$('bEx').textContent='';$('bNote').hidden=true;return}
+  const d=deck[idx];
+  $('fPat').innerHTML=tiles(d.pat);$('fType').textContent=TYPE[d.type]+(known.has(d.key)?' · known ✓':'');$('fPos').textContent=(idx+1)+' / '+deck.length;
+  $('bPat2').textContent=d.pat;$('bSrc').textContent=SRC(d);$('bMean').textContent=d.mean;$('bEx').innerHTML=exHtml(d.ex);$('bNote').textContent=d.note;$('bNote').hidden=!d.note;
+}
+const flip=()=>deck.length&&$('flip').classList.toggle('on');
+const next=()=>{if(deck.length){idx=(idx+1)%deck.length;showCard()}};
+const prev=()=>{if(deck.length){idx=(idx-1+deck.length)%deck.length;showCard()}};
+function know(){if(!deck.length)return;known.add(deck[idx].key);store.set('pv-known',[...known]);if($('hideKnown').checked){deck.splice(idx,1);if(idx>=deck.length)idx=0;showCard()}else next();stats()}
+$('flip').onclick=flip;$('again').onclick=next;$('prev').onclick=prev;$('know').onclick=know;
+$('shuf').onclick=()=>{shuffle(deck);idx=0;showCard()};
+$('reset').onclick=()=>{if($('reset').dataset.c){known=new Set();store.set('pv-known',[]);delete $('reset').dataset.c;$('reset').textContent='Reset progress';build()}else{$('reset').dataset.c=1;$('reset').textContent='Click again to confirm'}};
+['deck','part','hideKnown'].forEach(i=>$(i).onchange=()=>{store.set('pv-deck',[$('deck').value,$('part').value]);build();newQuiz()});
+document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#cards'||/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key.toLowerCase()==='k')know()});
+
+/* quiz */
+let qs=[],qi=0,score=0,miss=[];
+const pick=(arr,n,not)=>shuffle(arr.filter(x=>!not.includes(x))).slice(0,n);
+function newQuiz(){
+  let pool=deckBase();if(pool.length<4)pool=DATA;
+  const allMeans=[...new Set(DATA.map(d=>d.mean))],allAns=[...new Set(DATA.map(d=>d.ans))];
+  qs=shuffle([...pool]).slice(0,10).map((d,i)=>{
+    if(i%2===0)return{d,kind:'m',right:d.mean,opts:shuffle([d.mean,...pick(allMeans,3,DATA.filter(x=>x.pat.split(' ')[0]===d.pat.split(' ')[0]||x.mean===d.mean).map(x=>x.mean))])};
+    const sameLen=allAns.filter(a=>a.split(' ').length===d.ans.split(' ').length);
+    return{d,kind:'g',right:d.ans,opts:shuffle([d.ans,...pick(sameLen.length>4?sameLen:allAns,3,[d.ans])])};
+  });qi=0;score=0;miss=[];showQ();qStats();
+}
+function qStats(){$('qScore').textContent=score;$('qDone').textContent=Math.min(qi,qs.length);$('qBar').style.width=(qi/qs.length*100)+'%';const b=store.get('pv-best',null);$('qBest').textContent=b==null?'–':b+' / 10'}
+function showQ(){
+  const box=$('qBox');
+  if(qi>=qs.length){
+    const best=store.get('pv-best',0);if(score>best)store.set('pv-best',score);
+    box.innerHTML=`<h2>${score} / ${qs.length}</h2><p>${score===qs.length?'Perfect score.':score>=7?'Good work. Review the misses below.':'Keep going. Study these on the cards, then try again.'}</p>`+(miss.length?'<h3 style="margin-top:20px">To review</h3>'+miss.map(d=>`<p style="margin:8px 0"><b>${esc(d.pat)}</b>: ${esc(d.mean)}<br><span class="small">${exHtml(d.ex)}</span></p>`).join(''):'')+'<div class="row"><button class="go" id="again2">Try another quiz</button></div>';
+    $('again2').onclick=newQuiz;qStats();return}
+  const q=qs[qi];
+  box.innerHTML=`<p class="small" style="margin:0">Question ${qi+1} of ${qs.length} · ${q.kind==='m'?'Pick the meaning':'Fill the missing particle'}</p>`+
+    (q.kind==='m'?`<div class="big" style="margin-top:10px;font-size:clamp(28px,5vw,48px)">${tiles(q.d.pat)}</div>`:`<p class="qtext">${esc(q.d.ex).replace(/\{[^}]+\}/,'<span class="gap">&nbsp;</span>')}</p><p class="small">Meaning: ${esc(q.d.mean)}</p>`)+
+    `<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+  box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answer(b));
+}
+function answer(b){
+  const q=qs[qi],ok=q.opts[b.dataset.i]===q.right,btns=$('qBox').querySelectorAll('.opts button');
+  btns.forEach(x=>{x.disabled=true;if(q.opts[x.dataset.i]===q.right)x.classList.add('right')});
+  if(ok)score++;else{b.classList.add('wrong');miss.push(q.d)}
+  $('fb').innerHTML=`<span class="${ok?'ok':'no'}">${ok?'Correct.':'Not quite.'}</span> ${exHtml(q.d.ex)} <div class="row" style="margin-top:12px"><button class="go" id="qNext">${qi+1<qs.length?'Next question':'See result'} &rarr;</button></div>`;
+  qi++;qStats();$('qNext').onclick=showQ;$('qNext').focus();
+}
+$('qNew').onclick=newQuiz;
+
+/* list */
+function list(){
+  const t=$('q').value.trim().toLowerCase(),rows=DATA.filter(d=>inDeck(d,$('lDeck').value)&&(!$('lPart').value||d.part===$('lPart').value)&&(!$('lType').value||d.type===$('lType').value)&&(!t||(d.pat+' '+d.mean+' '+d.ex).toLowerCase().includes(t)));
+  $('lCount').textContent=rows.length+' of '+DATA.length+' phrasal verbs';
+  $('lBody').innerHTML=rows.length?rows.map(d=>`<div class="item"><div class="pat">${tiles(d.pat)}</div><div><b>${esc(d.mean)}</b><br><span class="tag">${TYPE[d.type]}</span>${known.has(d.key)?'<span class="tag">Known ✓</span>':''}</div><div class="ex2">${exHtml(d.ex)}<br><span class="small">${esc(SRC(d))}${d.note?' · '+esc(d.note):''}</span></div></div>`).join(''):'<p style="padding:20px 4px">No verbs match. Clear the search or a filter.</p>';
+}
+['q','lDeck','lPart','lType'].forEach(i=>$(i).oninput=list);
+
+/* grammar stats */
+const cnt=t=>DATA.filter(d=>d.type===t).length;
+$('gStat').innerHTML=`<div><b>${cnt('sep')}</b>separable</div><div><b>${cnt('insep')}</b>inseparable</div><div><b>${cnt('none')}</b>no object</div><div><b>${DATA.filter(d=>d.n>1).length}</b>three-word verbs</div><div><b>${DATA.length}</b>in total</div>`;
+
+/* routing */
+const VIEWS=['cards','quiz','list','grammar'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'cards';VIEWS.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='list')list();if(v==='cards')stats()}
+window.addEventListener('hashchange',route);
+const saved=store.get('pv-deck',null);if(saved){$('deck').value=saved[0];$('part').value=saved[1]||''}
+build();newQuiz();route();
+}
+</script>
+</body>
+</html>
