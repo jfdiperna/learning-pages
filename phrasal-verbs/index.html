@@ -7,99 +7,43 @@
 <title>Phrasal Verb Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <style>
-/* VOICE everyday: a study tool
-   IDEA magnetic word tiles: the verb is one tile, the particle snaps on as a bright second tile
-   PICTURE the big study card in the first screen, built from those tiles
-   COLOUR cobalt ground band, white card, tangerine particle tiles, near-black ink
-   TYPE Rubik 700/800 tiles and titles + Inter text
-   LAYOUT laptop: band with title + tabs, card left 2/3, deck panel right 1/3; phone: title, card, controls */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1030);--band:light-dark(#1c33c9,#141c5c);--bandink:#ffffff;--ink:light-dark(#12142a,#eef0ff);--mute:light-dark(#5a5f7a,#a9afd6);--card:light-dark(#ffffff,#1b2266);--line:light-dark(#d9dcec,#2e3786);--soft:light-dark(#f1f3fd,#161d58);--p:light-dark(#ff6a13,#ff8a3d);--pink:#1a0d00;--ok:light-dark(#0f8a4b,#47d68c);--bad:light-dark(#d32f2f,#ff7373)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
-h1{font:800 clamp(32px,5vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
-h1 .p{color:#ffb27a}
-.sub{margin:0 0 20px;opacity:.88;max-width:60ch}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:var(--bandink);text-decoration:none;font:600 15px Rubik,sans-serif;padding:12px 18px;border-radius:12px 12px 0 0;opacity:.8}
-nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
-h2{font:700 26px/1.15 Rubik,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
-h3{font:700 19px/1.2 Rubik,sans-serif;margin:0 0 8px}
-.tile{display:inline-block;font:700 1em/1 Rubik,sans-serif;padding:.28em .42em;border-radius:.22em;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin:.08em .06em;box-shadow:0 .08em 0 var(--ink)}
-.tile.pt{background:var(--p);border-color:var(--p);color:var(--pink);box-shadow:0 .08em 0 color-mix(in srgb,var(--p),#000 35%)}
-.tile.ph{border-style:dashed;box-shadow:none;font-weight:500;font-style:italic;color:var(--mute);border-color:var(--mute)}
+/* phrasal verbs only: flip card, quiz options, grammar guide */
 .tile.bad{text-decoration:line-through;opacity:.55}
 b.p{color:var(--p);font-weight:700}
-.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
 .stage{perspective:1600px}
 .flip{position:relative;min-height:380px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);cursor:pointer}
 .flip.on{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .face.back{transform:rotateY(180deg)}
-.big{font-size:clamp(30px,6.4vw,60px);line-height:1.25}
-.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;position:absolute;left:clamp(20px,4vw,40px);right:clamp(20px,4vw,40px);top:18px}
 .hint{color:var(--mute);font-size:14px;position:absolute;bottom:18px;left:clamp(20px,4vw,40px)}
 .mean{font:700 clamp(24px,3.6vw,36px)/1.15 Rubik,sans-serif;letter-spacing:-.01em}
 .ex{font-size:19px}
 .note{font-size:14px;background:var(--soft);border-radius:8px;padding:6px 10px;align-self:flex-start}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-button,select,input{font:600 15px Inter,sans-serif;color:var(--ink)}
-button{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);cursor:pointer}
-button:hover{background:var(--soft)}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--p);outline-offset:2px}
-button.go{background:var(--ink);color:var(--bg)}
-button.go:hover{opacity:.88}
-select,input{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%;font-size:16px;font-weight:500}
-label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-label:first-child{margin-top:0}
-.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px}
-.bar i{display:block;height:100%;background:var(--p);transition:width .3s}
-.num{font:800 40px/1 Rubik,sans-serif}
-.small{font-size:14px;color:var(--mute)}
-.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px}
-.chk input{width:20px;min-height:20px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
 .opts button{text-align:left;padding:12px 16px;height:auto;font-weight:500;line-height:1.35}
 .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok),transparent 85%)}
 .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad),transparent 85%)}
-.q{background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:clamp(20px,4vw,40px)}
+.opts button:disabled{opacity:1}
 .qtext{font-size:clamp(22px,3.2vw,30px);line-height:1.35;margin:10px 0 0}
 .gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--p)}
-.fb{margin-top:16px;min-height:1.5em;font-weight:500}
-.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;align-items:end}
-.tools label{margin:0 0 6px}
-.list{border-top:2px solid var(--ink)}
-.item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.5fr);gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);align-items:baseline}
-.item .pat{font-size:19px}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin:4px 4px 0 0;white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .rule{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
 .rule p{margin:6px 0}
 .demo{font-size:22px;margin:10px 0}
-.ok{color:var(--ok);font-weight:700}
-.no{color:var(--bad);font-weight:700}
 .stat{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 24px}
 .stat div{font-size:14px;color:var(--mute)}
 .stat b{display:block;font:800 36px/1.1 Rubik,sans-serif;color:var(--ink)}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer a{color:inherit}
-@media(prefers-reduced-motion:reduce){.flip,.bar i{transition:none}}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .s{grid-column:1/-1}.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .ex2{grid-column:1/-1}}
-@media(max-width:600px){nav a{padding:10px 12px;font-size:14px}.flip{min-height:340px}.opts,.cols{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:600px){.flip{min-height:340px}.opts,.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 </head>
 <body>
 <header class="band"><div class="wrap">
+  <a class="home" href="../">&larr; Learning pages</a>
   <h1>Phrasal verb <span class="p">up</span>grade</h1>
-  <p class="sub">230+ common phrasal verbs. Study them on cards, test yourself, and learn where the object goes.</p>
+  <p class="sub">247 common phrasal verbs. Study them on cards, test yourself, and learn where the object goes.</p>
   <nav id="nav"><a href="#cards">Cards</a><a href="#quiz">Quiz</a><a href="#list">All verbs</a><a href="#grammar">Grammar</a></nav>
 </div></header>
 
@@ -107,8 +51,8 @@ footer a{color:inherit}
 <section class="band" id="cards"><div class="wrap grid">
   <div>
     <div class="stage"><div class="flip" id="flip" tabindex="0" role="button" aria-label="Flip card">
-      <div class="face front"><div class="meta"><span id="fType"></span><span id="fPos"></span></div><div class="big" id="fPat"></div><div class="hint">Click or press Space to see the meaning</div></div>
-      <div class="face back"><div class="meta"><span id="bPat2"></span><span id="bSrc"></span></div><div class="mean" id="bMean"></div><div class="ex" id="bEx"></div><div class="note" id="bNote"></div></div>
+      <div class="card face front"><div class="meta"><span id="fType"></span><span id="fPos"></span></div><div class="big" id="fPat"></div><div class="hint">Click or press Space to see the meaning</div></div>
+      <div class="card face back"><div class="meta"><span id="bPat2"></span><span id="bSrc"></span></div><div class="mean" id="bMean"></div><div class="ex" id="bEx"></div><div class="note" id="bNote"></div></div>
     </div></div>
     <div class="row">
       <button id="prev" aria-label="Previous card">&larr; Back</button>
@@ -137,7 +81,7 @@ footer a{color:inherit}
 </div></section>
 
 <section class="band" id="quiz" hidden><div class="wrap grid">
-  <div class="q" id="qBox"></div>
+  <div class="card" id="qBox"></div>
   <aside class="panel">
     <h3>Quiz</h3>
     <p class="small" style="margin-top:0">10 questions from your current deck. Two kinds: pick the meaning, or fill the missing particle.</p>
@@ -509,7 +453,7 @@ $('qNew').onclick=newQuiz;
 function list(){
   const t=$('q').value.trim().toLowerCase(),rows=DATA.filter(d=>inDeck(d,$('lDeck').value)&&(!$('lPart').value||d.part===$('lPart').value)&&(!$('lType').value||d.type===$('lType').value)&&(!t||(d.pat+' '+d.mean+' '+d.ex).toLowerCase().includes(t)));
   $('lCount').textContent=rows.length+' of '+DATA.length+' phrasal verbs';
-  $('lBody').innerHTML=rows.length?rows.map(d=>`<div class="item"><div class="pat">${tiles(d.pat)}</div><div><b>${esc(d.mean)}</b><br><span class="tag">${TYPE[d.type]}</span>${known.has(d.key)?'<span class="tag">Known ✓</span>':''}</div><div class="ex2">${exHtml(d.ex)}<br><span class="small">${esc(SRC(d))}${d.note?' · '+esc(d.note):''}</span></div></div>`).join(''):'<p style="padding:20px 4px">No verbs match. Clear the search or a filter.</p>';
+  $('lBody').innerHTML=rows.length?rows.map(d=>`<div class="item"><div class="pat">${tiles(d.pat)}</div><div><b>${esc(d.mean)}</b><br><span class="tag">${TYPE[d.type]}</span>${known.has(d.key)?'<span class="tag ok">✓ Known</span>':''}</div><div class="c3">${exHtml(d.ex)}<br><span class="small">${esc(SRC(d))}${d.note?' · '+esc(d.note):''}</span></div></div>`).join(''):'<p class="empty">No verbs match. Clear the search or a filter.</p>';
 }
 ['q','lDeck','lPart','lType'].forEach(i=>$(i).oninput=list);
 

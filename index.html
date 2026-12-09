@@ -6,33 +6,24 @@
 <title>Learning Pages</title>
 <meta name="description" content="Small interactive pages for learning English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1030);--band:light-dark(#1c33c9,#141c5c);--ink:light-dark(#12142a,#eef0ff);--mute:light-dark(#5a5f7a,#a9afd6);--card:light-dark(#ffffff,#1b2266);--p:light-dark(#ff6a13,#ff8a3d)}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1040px;margin:0 auto}
-header{background:var(--band);color:#fff}
-h1{font:800 clamp(32px,5vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
-header p{margin:0;opacity:.88}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
-a.card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:22px;transition:transform .15s}
+/* landing page only: grid of page cards */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+a.card{display:block;text-decoration:none;font-size:15px;transition:transform .15s}
 a.card:hover{transform:translateY(-3px)}
-a.card:focus-visible{outline:3px solid var(--p);outline-offset:3px}
-a.card h2{font:700 22px/1.2 Rubik,sans-serif;margin:0 0 6px}
+a.card .tile{margin:0 4px 14px 0}
+a.card h2{font-size:22px;margin:0 0 6px}
 a.card p{margin:0;color:var(--mute)}
-.tile{display:inline-block;font:700 15px/1 Rubik,sans-serif;padding:5px 8px;border-radius:5px;border:2px solid var(--ink);margin:0 4px 14px 0}
-.tile.pt{background:var(--p);border-color:var(--p);color:#1a0d00}
-@media(prefers-reduced-motion:reduce){a.card{transition:none}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
   <h1>Learning pages</h1>
-  <p>Small interactive pages for learning English.</p>
+  <p class="sub">Small interactive pages for learning English.</p>
 </div></header>
-<main class="band"><div class="wrap grid">
+<main class="band"><div class="wrap pages">
   <a class="card" href="phrasal-verbs/">
     <span class="tile">look</span><span class="tile pt">up</span>
     <h2>Phrasal verbs</h2>
@@ -41,7 +32,7 @@ a.card p{margin:0;color:var(--mute)}
   <a class="card" href="irregular-verbs/">
     <span class="tile">go</span><span class="tile pt">went</span><span class="tile pt">gone</span>
     <h2>Irregular verbs</h2>
-    <p>140 irregular verbs: type the past simple and past participle, see the Spanish meaning, review your mistakes, and browse them by pattern.</p>
+    <p>140 irregular verbs: type the past simple and past participle, see what each one means, review your mistakes, and browse them by pattern.</p>
   </a>
 </div></main>
 </body>
