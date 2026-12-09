@@ -34,7 +34,7 @@ h3{font:700 19px/1.2 Rubik,sans-serif;margin:0 0 8px}
 .card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:56px clamp(20px,4vw,40px) clamp(20px,4vw,36px)}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;position:absolute;left:clamp(20px,4vw,40px);right:clamp(20px,4vw,40px);top:18px}
 .big{font-size:clamp(34px,7vw,64px);line-height:1.2}
-.vnote{color:var(--mute);font-size:16px;margin:6px 0 0;min-height:1.5em}
+.vnote{color:var(--mute);font-size:18px;margin:6px 0 0;min-height:1.5em}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
 .slot label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .slot input{font:700 clamp(20px,3vw,26px) Rubik,sans-serif;min-height:58px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
@@ -129,7 +129,7 @@ footer a{color:inherit}
 
 <section class="band" id="list" hidden><div class="wrap">
   <div class="tools">
-    <div class="s"><label for="q">Search</label><input id="q" type="search" placeholder="Try: went, bought, swim"></div>
+    <div class="s"><label for="q">Search</label><input id="q" type="search" placeholder="Try: went, bought, nadar"></div>
     <div><label for="lPat">Pattern</label><select id="lPat"></select></div>
     <div><label for="lSort">Order</label><select id="lSort"><option value="az">A to Z</option><option value="pat">Grouped by pattern</option></select></div>
     <div><label for="lSt">Status</label><select id="lSt"><option value="">Any</option><option value="ok">Known</option><option value="bad">Got wrong</option><option value="new">Not practised</option></select></div>
@@ -140,7 +140,7 @@ footer a{color:inherit}
 </main>
 
 <footer class="band"><div class="wrap">
-  Verb list from the class handout of irregular verbs. Progress stays in this browser only.
+  Verb list from the class handout of irregular verbs. Spanish meanings were written for this page. Progress stays in this browser only.
 </div></footer>
 
 <script>
@@ -287,13 +287,156 @@ win|won|won
 wind|wound|wound
 write|wrote|written`;
 
+/* Spanish meaning, keyed by base form (or base:note when a base form appears twice) */
+const MEAN=Object.fromEntries(`arise=surgir, levantarse
+awake=despertar(se)
+be=ser, estar
+bear=soportar; dar a luz
+beat=golpear; vencer
+become=llegar a ser, convertirse en
+begin=empezar, comenzar
+bend=doblar(se), inclinar(se)
+bet=apostar
+bind=atar, unir
+bite=morder
+bleed=sangrar
+blow=soplar
+break=romper
+breed=criar, reproducirse
+bring=traer
+broadcast=transmitir, emitir
+build=construir
+burn=quemar
+burst=reventar, estallar
+buy=comprar
+can=poder, saber (hacer algo)
+catch=atrapar, agarrar
+choose=elegir
+cling=aferrarse
+come=venir
+cost=costar
+creep=arrastrarse, moverse sigilosamente
+cut=cortar
+deal=tratar, negociar; repartir
+dig=cavar
+do=hacer
+draw=dibujar
+dream=soñar
+drink=beber, tomar
+drive=conducir, manejar
+eat=comer
+fall=caer(se)
+feed=alimentar, dar de comer
+feel=sentir(se)
+fight=pelear, luchar
+find=encontrar
+fly=volar
+forbid=prohibir
+forget=olvidar
+forgive=perdonar
+freeze=congelar(se)
+get=conseguir, obtener; llegar
+give=dar
+go=ir
+grind=moler
+grow=crecer; cultivar
+hang=colgar
+have=tener; haber
+hear=oír
+hide=esconder(se)
+hit=golpear
+hold=sostener, agarrar
+hurt=lastimar, doler
+keep=guardar, mantener
+kneel=arrodillarse
+know=saber, conocer
+lay=poner, colocar
+lead=guiar, liderar
+lean=apoyarse, inclinarse
+learn=aprender
+leave=irse, salir; dejar
+lend=prestar
+let=dejar, permitir
+lie:in bed=estar acostado, tumbarse
+lie:to not tell the truth=mentir
+light=encender, iluminar
+lose=perder
+make=hacer, fabricar
+may=poder (posibilidad o permiso)
+mean=significar, querer decir
+meet=conocer (a alguien), encontrarse con
+mow=cortar (el césped)
+must=deber, tener que
+overtake=adelantar, rebasar
+pay=pagar
+put=poner
+read=leer
+ride=montar, andar (en bici, a caballo)
+ring=sonar; llamar por teléfono
+rise=subir, elevarse
+run=correr
+saw=serrar
+say=decir
+see=ver
+sell=vender
+send=enviar, mandar
+set=poner, establecer
+sew=coser
+shake=sacudir, agitar
+shall=auxiliar de futuro; sugerencias (Shall we…?)
+shed=derramar; mudar (piel, hojas)
+shine=brillar
+shoot=disparar
+show=mostrar
+shrink=encoger(se)
+shut=cerrar
+sing=cantar
+sink=hundir(se)
+sit=sentarse
+sleep=dormir
+slide=deslizar(se)
+smell=oler
+sow=sembrar
+speak=hablar
+spell=deletrear
+spend=gastar; pasar (tiempo)
+spill=derramar
+spit=escupir
+spread=extender, untar; propagar
+stand=estar de pie, pararse
+steal=robar
+stick=pegar
+sting=picar
+stink=apestar
+strike=golpear; hacer huelga
+swear=jurar; decir groserías
+sweep=barrer
+swell=hincharse
+swim=nadar
+swing=balancear(se), columpiar(se)
+take=tomar, llevar
+teach=enseñar
+tell=decir, contar
+tear=romper, rasgar
+think=pensar
+throw=lanzar, tirar
+understand=entender
+wake=despertar(se)
+wear=llevar puesto, usar (ropa)
+weep=llorar
+will=auxiliar de futuro; querer
+win=ganar
+wind=enrollar; dar cuerda
+write=escribir`.split('\n').map(l=>l.split('=')));
+
 const PATS={aaa:['A-A-A','all three the same','cut · cut · cut'],abb:['A-B-B','past = participle','buy · bought · bought'],aba:['A-B-A','participle = base','come · came · come'],abc:['A-B-C','all three different','go · went · gone'],modal:['Modal','past simple only','can · could']};
 /* "born(e)" -> born, borne ; "burnt/burned" -> burnt, burned */
 const forms=s=>s.split('/').flatMap(f=>{f=f.trim().toLowerCase();const m=f.match(/^(.*)\((\w+)\)$/);return m?[m[1],m[1]+m[2]]:[f]});
 const DATA=RAW.split('\n').map(l=>{
   const [base,v2,v3,note='']=l.split('|'),f2=forms(v2),f3=v3?forms(v3):[];
   const pat=!v3?'modal':base===f2[0]&&base===f3[0]?'aaa':f2[0]===f3[0]?'abb':base===f3[0]?'aba':'abc';
-  return{key:base+(note&&base==='lie'?':'+note:''),base,v2,v3,f2,f3,note,pat};
+  const key=base+(note&&base==='lie'?':'+note:'');
+  return{key,base,v2,v3,f2,f3,note,pat,mean:MEAN[key]||''};
 });
 
 const $=id=>document.getElementById(id);
@@ -332,7 +475,7 @@ function showCard(){
   }
   const d=deck[idx];
   $('cBase').innerHTML=`<span class="tile">${esc(d.base)}</span>`;
-  $('cNote').textContent=d.note?'('+d.note+')':'';
+  $('cNote').innerHTML=esc(d.mean)+(d.note?' <span class="small">('+esc(d.note)+')</span>':'');
   $('cPat').textContent=st(d)==='ok'?'Known ✓':st(d)==='bad'?'To review':'New';
   $('cPos').textContent=(idx+1)+' / '+deck.length;
   $('s3').hidden=!d.v3;
@@ -352,7 +495,7 @@ function check(reveal){
   const p=prog[d.key]||{ok:0,bad:0};p[ok?'ok':'bad']++;p.last=ok?'ok':'bad';prog[d.key]=p;save();
   ok?sOk++:sBad++;
   const P=PATS[d.pat];
-  $('fb').innerHTML=`<span class="${ok?'st-ok':'st-bad'}">${ok?'Correct.':reveal?'Here is the answer.':'Not quite.'}</span> <b>${esc(d.base)} · ${esc(d.v2)}${d.v3?' · '+esc(d.v3):''}</b> <span class="small">· ${P[0]}: ${P[1]}</span>`;
+  $('fb').innerHTML=`<span class="${ok?'st-ok':'st-bad'}">${ok?'Correct.':reveal?'Here is the answer.':'Not quite.'}</span> <b>${esc(d.base)} · ${esc(d.v2)}${d.v3?' · '+esc(d.v3):''}</b> <span class="small">· ${esc(d.mean)} · ${P[0]}: ${P[1]}</span>`;
   $('cPat').textContent=ok?'Known ✓':'To review';
   stats();$('next').focus({preventScroll:true});
 }
@@ -376,9 +519,9 @@ $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){prog={};save();sOk=sB
 const fmt=s=>s?esc(s).replace(/\//g,' / '):'—';
 function list(){
   const t=$('q').value.trim().toLowerCase(),P=$('lPat').value,S=$('lSt').value;
-  let rows=DATA.filter(d=>(!P||d.pat===P)&&(!S||(S==='new'?!st(d):st(d)===S))&&(!t||[d.base,...d.f2,...d.f3].some(f=>f.includes(t))));
+  let rows=DATA.filter(d=>(!P||d.pat===P)&&(!S||(S==='new'?!st(d):st(d)===S))&&(!t||[d.base,...d.f2,...d.f3,d.mean.toLowerCase()].some(f=>f.includes(t))));
   $('lCount').textContent=rows.length+' of '+DATA.length+' verbs';
-  const row=d=>`<tr><td class="f">${esc(d.base)}${d.note?`<small>(${esc(d.note)})</small>`:''}</td><td class="f">${fmt(d.v2)}</td><td class="f">${fmt(d.v3)}</td><td class="hp"><span class="tag">${PATS[d.pat][0]}</span></td><td>${st(d)==='ok'?'<span class="st-ok">✓ Known</span>':st(d)==='bad'?'<span class="st-bad">✗ Review</span>':'<span class="small">–</span>'}</td></tr>`;
+  const row=d=>`<tr><td class="f">${esc(d.base)}<small>${esc(d.mean)}${d.note?` (${esc(d.note)})`:''}</small></td><td class="f">${fmt(d.v2)}</td><td class="f">${fmt(d.v3)}</td><td class="hp"><span class="tag">${PATS[d.pat][0]}</span></td><td>${st(d)==='ok'?'<span class="st-ok">✓ Known</span>':st(d)==='bad'?'<span class="st-bad">✗ Review</span>':'<span class="small">–</span>'}</td></tr>`;
   let html;
   if($('lSort').value==='pat')html=Object.keys(PATS).map(k=>{const r=rows.filter(d=>d.pat===k);return r.length?`<tr class="grp"><td colspan="5">${PATS[k][0]} <span>${PATS[k][1]} · ${r.length} verbs · e.g. ${PATS[k][2]}</span></td></tr>`+r.map(row).join(''):''}).join('');
   else html=rows.map(row).join('');
