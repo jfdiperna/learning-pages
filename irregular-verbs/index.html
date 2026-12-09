@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Practise English irregular verbs: type the past simple and the past participle from the base form.">
+<title>Irregular Verb Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the phrasal verb page: cobalt band, white cards, tangerine accent tiles, Rubik + Inter.
+   IDEA three tiles in a row: the base form is given, the two past forms are slots you type into */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1030);--band:light-dark(#1c33c9,#141c5c);--bandink:#ffffff;--ink:light-dark(#12142a,#eef0ff);--mute:light-dark(#5a5f7a,#a9afd6);--card:light-dark(#ffffff,#1b2266);--line:light-dark(#d9dcec,#2e3786);--soft:light-dark(#f1f3fd,#161d58);--p:light-dark(#ff6a13,#ff8a3d);--pink:#1a0d00;--ok:light-dark(#0f8a4b,#47d68c);--bad:light-dark(#d32f2f,#ff7373)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
+.home{color:var(--bandink);opacity:.8;font-size:14px;text-decoration:none}
+.home:hover{opacity:1;text-decoration:underline}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 6px}
+h1 .p{color:#ffb27a}
+.sub{margin:0 0 20px;opacity:.88;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--bandink);text-decoration:none;font:600 15px Rubik,sans-serif;padding:12px 18px;border-radius:12px 12px 0 0;opacity:.8}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+h2{font:700 26px/1.15 Rubik,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:700 19px/1.2 Rubik,sans-serif;margin:0 0 8px}
+.tile{display:inline-block;font:700 1em/1 Rubik,sans-serif;padding:.28em .42em;border-radius:.22em;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin:.08em .06em;box-shadow:0 .08em 0 var(--ink)}
+.tile.pt{background:var(--p);border-color:var(--p);color:var(--pink);box-shadow:0 .08em 0 color-mix(in srgb,var(--p),#000 35%)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:56px clamp(20px,4vw,40px) clamp(20px,4vw,36px)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;position:absolute;left:clamp(20px,4vw,40px);right:clamp(20px,4vw,40px);top:18px}
+.big{font-size:clamp(34px,7vw,64px);line-height:1.2}
+.vnote{color:var(--mute);font-size:16px;margin:6px 0 0;min-height:1.5em}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.slot label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.slot input{font:700 clamp(20px,3vw,26px) Rubik,sans-serif;min-height:58px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.slot input:focus{border-color:var(--ink)}
+.slot.right input{border-color:var(--ok);background:color-mix(in srgb,var(--ok),transparent 88%)}
+.slot.wrong input{border-color:var(--bad);background:color-mix(in srgb,var(--bad),transparent 88%)}
+.slot .ans{min-height:1.6em;margin-top:6px;font-weight:600;font-size:15px}
+.slot.right .ans{color:var(--ok)}
+.slot.wrong .ans{color:var(--bad)}
+.fb{margin-top:16px;min-height:1.5em;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button,select,input{font:600 15px Inter,sans-serif;color:var(--ink)}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg)}
+button.go:hover{opacity:.88}
+select,.tools input{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%;font-size:16px;font-weight:500}
+.panel label,.tools label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.panel label:first-of-type{margin-top:0}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--p);transition:width .3s}
+.num{font:800 40px/1 Rubik,sans-serif}
+.small{font-size:14px;color:var(--mute)}
+.panel label.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px}
+.chk input{width:20px;min-height:20px}
+.score{display:flex;gap:24px;margin:16px 0 4px}
+.score b{display:block;font:800 32px/1.1 Rubik,sans-serif}
+.score .ok b{color:var(--ok)}
+.score .no b{color:var(--bad)}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;align-items:end}
+.tools label{margin:0 0 6px}
+table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+th{text-align:left;font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:10px 6px;border-bottom:1px solid var(--line)}
+td{padding:12px 6px;border-bottom:1px solid var(--line);vertical-align:baseline}
+td.f{font:700 18px Rubik,sans-serif}
+td.f small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+tr.grp td{font:700 19px Rubik,sans-serif;padding-top:26px;border-bottom:2px solid var(--ink)}
+tr.grp td span{font:400 14px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.st-ok{color:var(--ok);font-weight:700}
+.st-bad{color:var(--bad);font-weight:700}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .s{grid-column:1/-1}}
+@media(max-width:600px){nav a{padding:10px 12px;font-size:14px}.slots{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}th.hp,td.hp{display:none}td.f{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a class="home" href="../">&larr; Learning pages</a>
+  <h1>Irregular verbs: go &middot; <span class="p">went</span> &middot; <span class="p">gone</span></h1>
+  <p class="sub">Read the base form and type the past simple and the past participle. Wrong answers come back until you know them.</p>
+  <nav id="nav"><a href="#practice">Practice</a><a href="#list">All verbs</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="practice"><div class="wrap grid">
+  <div>
+    <form class="card" id="cardForm" autocomplete="off">
+      <div class="meta"><span id="cPat"></span><span id="cPos"></span></div>
+      <div class="big" id="cBase"></div>
+      <p class="vnote" id="cNote"></p>
+      <div class="slots">
+        <div class="slot" id="s2"><label for="i2">Past simple (V2)</label><input id="i2" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><div class="ans" id="a2" aria-live="polite"></div></div>
+        <div class="slot" id="s3"><label for="i3">Past participle (V3)</label><input id="i3" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="ans" id="a3" aria-live="polite"></div></div>
+      </div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="row">
+        <button class="go" type="submit" id="check">Check</button>
+        <button type="button" id="show">Show answer</button>
+        <button type="button" id="next">Next &rarr;</button>
+        <button type="button" id="shuf">Shuffle</button>
+      </div>
+    </form>
+    <p class="small" style="margin-top:18px">Enter checks your answer, Enter again goes to the next verb. When a verb has two correct forms (<i>burnt/burned</i>), either one is right.</p>
+  </div>
+  <aside class="panel">
+    <h3>Your practice</h3>
+    <label for="pat">Pattern</label>
+    <select id="pat"></select>
+    <label class="chk"><input type="checkbox" id="onlyBad"> Only verbs I got wrong</label>
+    <label class="chk"><input type="checkbox" id="hideOk"> Hide verbs I know</label>
+    <div class="score"><div class="ok"><b id="sOk">0</b><span class="small">right this session</span></div><div class="no"><b id="sBad">0</b><span class="small">wrong this session</span></div></div>
+    <p style="margin:18px 0 0"><span class="num" id="kNum">0</span> <span class="small">of <span id="dNum">0</span> known</span></p>
+    <div class="bar"><i id="kBar" style="width:0"></i></div>
+    <p class="small">A verb counts as known when your last answer was right. <span id="badN"></span></p>
+    <button id="reset" type="button" style="margin-top:8px">Reset progress</button>
+  </aside>
+</div></section>
+
+<section class="band" id="list" hidden><div class="wrap">
+  <div class="tools">
+    <div class="s"><label for="q">Search</label><input id="q" type="search" placeholder="Try: went, bought, swim"></div>
+    <div><label for="lPat">Pattern</label><select id="lPat"></select></div>
+    <div><label for="lSort">Order</label><select id="lSort"><option value="az">A to Z</option><option value="pat">Grouped by pattern</option></select></div>
+    <div><label for="lSt">Status</label><select id="lSt"><option value="">Any</option><option value="ok">Known</option><option value="bad">Got wrong</option><option value="new">Not practised</option></select></div>
+  </div>
+  <p class="small" id="lCount"></p>
+  <table><thead><tr><th>Base form</th><th>Past simple</th><th>Past participle</th><th class="hp">Pattern</th><th>Status</th></tr></thead><tbody id="lBody"></tbody></table>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Verb list from the class handout of irregular verbs. Progress stays in this browser only.
+</div></footer>
+
+<script>
+{
+/* base|past simple|past participle|note  (empty participle = modal verb) */
+const RAW=`arise|arose|arisen
+awake|awoke|awoken
+be|was/were|been
+bear|bore|born(e)
+beat|beat|beaten
+become|became|become
+begin|began|begun
+bend|bent|bent
+bet|bet|bet
+bind|bound|bound
+bite|bit|bitten
+bleed|bled|bled
+blow|blew|blown
+break|broke|broken
+breed|bred|bred
+bring|brought|brought
+broadcast|broadcast|broadcast
+build|built|built
+burn|burnt/burned|burnt/burned
+burst|burst|burst
+buy|bought|bought
+can|could||modal verb · participle: (been able)
+catch|caught|caught
+choose|chose|chosen
+cling|clung|clung
+come|came|come
+cost|cost|cost
+creep|crept|crept
+cut|cut|cut
+deal|dealt|dealt
+dig|dug|dug
+do|did|done
+draw|drew|drawn
+dream|dreamt/dreamed|dreamt/dreamed
+drink|drank|drunk
+drive|drove|driven
+eat|ate|eaten
+fall|fell|fallen
+feed|fed|fed
+feel|felt|felt
+fight|fought|fought
+find|found|found
+fly|flew|flown
+forbid|forbade|forbidden
+forget|forgot|forgotten
+forgive|forgave|forgiven
+freeze|froze|frozen
+get|got|got
+give|gave|given
+go|went|gone
+grind|ground|ground
+grow|grew|grown
+hang|hung|hung
+have|had|had
+hear|heard|heard
+hide|hid|hidden
+hit|hit|hit
+hold|held|held
+hurt|hurt|hurt
+keep|kept|kept
+kneel|knelt|knelt
+know|knew|known
+lay|laid|laid
+lead|led|led
+lean|leant/leaned|leant/leaned
+learn|learnt/learned|learnt/learned
+leave|left|left
+lend|lent|lent
+let|let|let
+lie|lay|lain|in bed
+lie|lied|lied|to not tell the truth
+light|lit/lighted|lit/lighted
+lose|lost|lost
+make|made|made
+may|might||modal verb
+mean|meant|meant
+meet|met|met
+mow|mowed|mown/mowed
+must|had to||modal verb
+overtake|overtook|overtaken
+pay|paid|paid
+put|put|put
+read|read|read
+ride|rode|ridden
+ring|rang|rung
+rise|rose|risen
+run|ran|run
+saw|sawed|sawn/sawed
+say|said|said
+see|saw|seen
+sell|sold|sold
+send|sent|sent
+set|set|set
+sew|sewed|sewn/sewed
+shake|shook|shaken
+shall|should||modal verb
+shed|shed|shed
+shine|shone|shone
+shoot|shot|shot
+show|showed|shown
+shrink|shrank|shrunk
+shut|shut|shut
+sing|sang|sung
+sink|sank|sunk
+sit|sat|sat
+sleep|slept|slept
+slide|slid|slid
+smell|smelt|smelt
+sow|sowed|sown/sowed
+speak|spoke|spoken
+spell|spelt/spelled|spelt/spelled
+spend|spent|spent
+spill|spilt/spilled|spilt/spilled
+spit|spat|spat
+spread|spread|spread
+stand|stood|stood
+steal|stole|stolen
+stick|stuck|stuck
+sting|stung|stung
+stink|stank|stunk
+strike|struck|struck
+swear|swore|sworn
+sweep|swept|swept
+swell|swelled|swollen/swelled
+swim|swam|swum
+swing|swung|swung
+take|took|taken
+teach|taught|taught
+tell|told|told
+tear|tore|torn
+think|thought|thought
+throw|threw|thrown
+understand|understood|understood
+wake|woke|woken
+wear|wore|worn
+weep|wept|wept
+will|would||modal verb
+win|won|won
+wind|wound|wound
+write|wrote|written`;
+
+const PATS={aaa:['A-A-A','all three the same','cut · cut · cut'],abb:['A-B-B','past = participle','buy · bought · bought'],aba:['A-B-A','participle = base','come · came · come'],abc:['A-B-C','all three different','go · went · gone'],modal:['Modal','past simple only','can · could']};
+/* "born(e)" -> born, borne ; "burnt/burned" -> burnt, burned */
+const forms=s=>s.split('/').flatMap(f=>{f=f.trim().toLowerCase();const m=f.match(/^(.*)\((\w+)\)$/);return m?[m[1],m[1]+m[2]]:[f]});
+const DATA=RAW.split('\n').map(l=>{
+  const [base,v2,v3,note='']=l.split('|'),f2=forms(v2),f3=v3?forms(v3):[];
+  const pat=!v3?'modal':base===f2[0]&&base===f3[0]?'aaa':f2[0]===f3[0]?'abb':base===f3[0]?'aba':'abc';
+  return{key:base+(note&&base==='lie'?':'+note:''),base,v2,v3,f2,f3,note,pat};
+});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* progress: key -> {ok:n, bad:n, last:'ok'|'bad'} */
+let prog=store.get('irregular-verbs-v1',{});
+const st=d=>prog[d.key]?.last||'';
+const save=()=>store.set('irregular-verbs-v1',prog);
+
+const patOpts='<option value="">All patterns</option>'+Object.entries(PATS).map(([k,p])=>`<option value="${k}">${p[0]} · ${p[2]}</option>`).join('');
+$('pat').innerHTML=patOpts;$('lPat').innerHTML=patOpts;
+
+/* practice */
+let deck=[],idx=0,checked=false,sOk=0,sBad=0;
+const deckBase=()=>DATA.filter(d=>!$('pat').value||d.pat===$('pat').value);
+function build(){
+  deck=shuffle(deckBase().filter(d=>(!$('onlyBad').checked||st(d)==='bad')&&(!$('hideOk').checked||st(d)!=='ok')));
+  idx=0;showCard();stats();
+}
+function stats(){
+  const b=deckBase(),k=b.filter(d=>st(d)==='ok').length,w=b.filter(d=>st(d)==='bad').length;
+  $('kNum').textContent=k;$('dNum').textContent=b.length;$('kBar').style.width=(b.length?k/b.length*100:0)+'%';
+  $('badN').textContent=w?`${w} to review.`:'';$('sOk').textContent=sOk;$('sBad').textContent=sBad;
+}
+function clearSlot(n){$('s'+n).className='slot';$('a'+n).textContent='';const i=$('i'+n);i.value='';i.readOnly=false}
+function showCard(){
+  checked=false;clearSlot(2);clearSlot(3);$('fb').textContent='';
+  const empty=!deck.length;
+  ['i2','i3','check','show','next','shuf'].forEach(i=>$(i).disabled=empty);
+  if(empty){
+    $('cBase').innerHTML='<h2>Nothing to practise here.</h2>';$('cPat').textContent='';$('cPos').textContent='';
+    $('cNote').textContent=$('onlyBad').checked?'No mistakes to review. Untick "Only verbs I got wrong".':'Untick a filter or pick another pattern.';
+    $('s3').hidden=false;return;
+  }
+  const d=deck[idx];
+  $('cBase').innerHTML=`<span class="tile">${esc(d.base)}</span>`;
+  $('cNote').textContent=d.note?'('+d.note+')':'';
+  $('cPat').textContent=st(d)==='ok'?'Known ✓':st(d)==='bad'?'To review':'New';
+  $('cPos').textContent=(idx+1)+' / '+deck.length;
+  $('s3').hidden=!d.v3;
+  $('i2').focus({preventScroll:true});
+}
+/* "burnt/burned", "burnt, burned", "burnt or burned": every typed form must be right */
+const typed=s=>s.trim().toLowerCase().split(/\s*(?:\/|,|\bor\b)\s*/).filter(Boolean);
+const isRight=(s,ok)=>{const t=typed(s);return t.length>0&&t.every(x=>ok.includes(x.replace(/\s+/g,' ')))};
+function mark(n,right,answer){$('s'+n).className='slot '+(right?'right':'wrong');$('a'+n).textContent=(right?'✓ ':'✗ ')+answer;$('i'+n).readOnly=true}
+function check(reveal){
+  if(checked||!deck.length)return;
+  const d=deck[idx];
+  const r2=!reveal&&isRight($('i2').value,d.f2),r3=!d.v3||(!reveal&&isRight($('i3').value,d.f3));
+  if(reveal){$('i2').value=d.v2;if(d.v3)$('i3').value=d.v3}
+  mark(2,r2,d.v2);if(d.v3)mark(3,r3,d.v3);
+  const ok=r2&&r3;checked=true;
+  const p=prog[d.key]||{ok:0,bad:0};p[ok?'ok':'bad']++;p.last=ok?'ok':'bad';prog[d.key]=p;save();
+  ok?sOk++:sBad++;
+  const P=PATS[d.pat];
+  $('fb').innerHTML=`<span class="${ok?'st-ok':'st-bad'}">${ok?'Correct.':reveal?'Here is the answer.':'Not quite.'}</span> <b>${esc(d.base)} · ${esc(d.v2)}${d.v3?' · '+esc(d.v3):''}</b> <span class="small">· ${P[0]}: ${P[1]}</span>`;
+  $('cPat').textContent=ok?'Known ✓':'To review';
+  stats();$('next').focus({preventScroll:true});
+}
+function next(){
+  if(!deck.length)return;
+  const d=deck[idx];
+  /* in a filtered deck, a verb that no longer matches leaves it */
+  if(checked&&(($('onlyBad').checked&&st(d)!=='bad')||($('hideOk').checked&&st(d)==='ok'))){deck.splice(idx,1);if(idx>=deck.length)idx=0}
+  else idx=(idx+1)%deck.length;
+  showCard();
+}
+$('cardForm').onsubmit=e=>{e.preventDefault();checked?next():check(false)};
+$('i2').onkeydown=e=>{if(e.key==='Enter'&&!checked&&deck[idx]?.v3){e.preventDefault();$('i3').focus()}};
+$('show').onclick=()=>check(true);
+$('next').onclick=next;
+$('shuf').onclick=()=>{shuffle(deck);idx=0;showCard()};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){prog={};save();sOk=sBad=0;delete b.dataset.c;b.textContent='Reset progress';build()}else{b.dataset.c=1;b.textContent='Click again to confirm'}};
+['pat','onlyBad','hideOk'].forEach(i=>$(i).onchange=()=>{store.set('irregular-verbs-filter',[$('pat').value,$('onlyBad').checked,$('hideOk').checked]);build()});
+
+/* list */
+const fmt=s=>s?esc(s).replace(/\//g,' / '):'—';
+function list(){
+  const t=$('q').value.trim().toLowerCase(),P=$('lPat').value,S=$('lSt').value;
+  let rows=DATA.filter(d=>(!P||d.pat===P)&&(!S||(S==='new'?!st(d):st(d)===S))&&(!t||[d.base,...d.f2,...d.f3].some(f=>f.includes(t))));
+  $('lCount').textContent=rows.length+' of '+DATA.length+' verbs';
+  const row=d=>`<tr><td class="f">${esc(d.base)}${d.note?`<small>(${esc(d.note)})</small>`:''}</td><td class="f">${fmt(d.v2)}</td><td class="f">${fmt(d.v3)}</td><td class="hp"><span class="tag">${PATS[d.pat][0]}</span></td><td>${st(d)==='ok'?'<span class="st-ok">✓ Known</span>':st(d)==='bad'?'<span class="st-bad">✗ Review</span>':'<span class="small">–</span>'}</td></tr>`;
+  let html;
+  if($('lSort').value==='pat')html=Object.keys(PATS).map(k=>{const r=rows.filter(d=>d.pat===k);return r.length?`<tr class="grp"><td colspan="5">${PATS[k][0]} <span>${PATS[k][1]} · ${r.length} verbs · e.g. ${PATS[k][2]}</span></td></tr>`+r.map(row).join(''):''}).join('');
+  else html=rows.map(row).join('');
+  $('lBody').innerHTML=html||'<tr><td colspan="5" style="padding:20px 4px">No verbs match. Clear the search or a filter.</td></tr>';
+}
+['q','lPat','lSort','lSt'].forEach(i=>$(i).oninput=list);
+
+/* routing */
+const VIEWS=['practice','list'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'practice';
+  VIEWS.forEach(x=>$(x).hidden=x!==v);
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='list')list();else stats();
+}
+window.addEventListener('hashchange',route);
+const f=store.get('irregular-verbs-filter',null);if(f){$('pat').value=f[0]||'';$('onlyBad').checked=!!f[1];$('hideOk').checked=!!f[2]}
+build();route();
+}
+</script>
+</body>
+</html>
