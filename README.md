@@ -7,12 +7,14 @@ Small, self-contained HTML pages for learning English.
 | Page | Folder | What it does |
 | --- | --- | --- |
 | Phrasal verbs | `phrasal-verbs/` | 230+ common phrasal verbs: flashcards, a 10-question quiz, a searchable list, and grammar notes on separable and inseparable verbs. |
+| Irregular verbs | `irregular-verbs/` | 140 irregular verbs: type the past simple and past participle from the base form, review the ones you got wrong, and a list you can search and group by pattern (A-A-A, A-B-B, A-B-A, A-B-C). |
 
 ## Structure
 
 ```
 index.html               Landing page that links to every page
 phrasal-verbs/index.html Phrasal verb trainer
+irregular-verbs/index.html Irregular verb trainer
 ```
 
 ## Add a new page
